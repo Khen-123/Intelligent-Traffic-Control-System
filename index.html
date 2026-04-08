@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Traffic Intersection Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <h1>🚦 Smart Traffic Intersection Simulator</h1>
+    <p>North–South (Main) &amp; East–West (Intersecting) — Web Development Class Project</p>
+  </header>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content">
+
+    <!-- LEFT: Simulation Panel (70%) -->
+    <section class="simulation-panel">
+
+      <!-- Traffic Lights -->
+      <section class="intersection-container">
+
+        <!-- North–South Light -->
+        <figure class="traffic-light-unit">
+          <div class="pro-signal-timer" id="ns-pro-timer" aria-hidden="true">
+            <div class="pro-timer-top">
+              <span class="pro-timer-badge" id="ns-timer-badge">RED</span>
+              <span class="pro-timer-label" id="ns-timer-label">Stop</span>
+            </div>
+            <div class="pro-timer-digits font-mono" id="ns-timer-digits">—</div>
+            <div class="pro-timer-hint" id="ns-timer-hint">Until green</div>
+          </div>
+          <figcaption>
+            <span class="lane-label">North–South</span>
+            <span class="lane-badge">Main Lane</span>
+          </figcaption>
+          <div class="traffic-light" id="ns-light">
+            <div class="light red"    id="ns-red"></div>
+            <div class="light yellow" id="ns-yellow"></div>
+            <div class="light green"  id="ns-green"></div>
+          </div>
+          <span class="state-text" id="ns-state-text">STOP</span>
+        </figure>
+
+        <!-- Intersection Icon -->
+        <span class="intersection-icon" aria-hidden="true">✚</span>
+
+        <!-- East–West Light -->
+        <figure class="traffic-light-unit">
+          <div class="pro-signal-timer" id="ew-pro-timer" aria-hidden="true">
+            <div class="pro-timer-top">
+              <span class="pro-timer-badge" id="ew-timer-badge">GREEN</span>
+              <span class="pro-timer-label" id="ew-timer-label">Go</span>
+            </div>
+            <div class="pro-timer-digits font-mono" id="ew-timer-digits">—</div>
+            <div class="pro-timer-hint" id="ew-timer-hint">Green time</div>
+          </div>
+          <figcaption>
+            <span class="lane-label">East–West</span>
+            <span class="lane-badge">Intersecting Lane</span>
+          </figcaption>
+          <div class="traffic-light" id="ew-light">
+            <div class="light red"    id="ew-red"></div>
+            <div class="light yellow" id="ew-yellow"></div>
+            <div class="light green"  id="ew-green"></div>
+          </div>
+          <span class="state-text" id="ew-state-text">GO</span>
+        </figure>
+
+        <!-- Pedestrian leg -->
+        <span class="intersection-icon intersection-icon-ped" aria-hidden="true">⊕</span>
+        <figure class="traffic-light-unit ped-signal-unit">
+          <div class="pro-signal-timer pro-signal-timer-ped" id="ped-pro-timer" aria-hidden="true">
+            <div class="pro-timer-top">
+              <span class="pro-timer-badge" id="ped-timer-badge">DON&#39;T WALK</span>
+              <span class="pro-timer-label" id="ped-timer-label">Stop</span>
+            </div>
+            <div class="pro-timer-digits font-mono" id="ped-timer-digits">—</div>
+            <div class="pro-timer-hint" id="ped-timer-hint">Until walk</div>
+          </div>
+          <figcaption>
+            <span class="lane-label">Pedestrian</span>
+            <span class="lane-badge">Crossing</span>
+          </figcaption>
+          <div class="ped-signal" id="ped-signal" role="status" aria-live="polite" aria-label="Pedestrian signal">
+            <span class="ped-face ped-stop" id="ped-state-text">DON&#39;T WALK</span>
+          </div>
+        </figure>
+
+      </section><!-- /intersection-container -->
+
+      <!-- Controls Panel -->
+      <section class="controls-panel">
+        <h3>⚙ Controls</h3>
+
+        <!-- Mode Toggle Slider -->
+        <fieldset class="mode-toggle-row">
+          <legend class="visually-hidden">Operating mode</legend>
+          <span class="mode-label" id="label-manual">Manual</span>
+          <input type="range" class="mode-slider" id="mode-slider" min="0" max="1" step="1" value="0" aria-label="Switch between manual and timed mode" />
+          <span class="mode-label" id="label-timed">Timed</span>
+        </fieldset>
+
+        <!-- Pedestrian timing (both modes) -->
+        <fieldset class="control-group ped-timing-row">
+          <legend class="visually-hidden">Pedestrian timing</legend>
+          <div class="timed-input-group">
+            <label for="ped-walk-time">Ped walk (sec)</label>
+            <input type="text" id="ped-walk-time" value="8" placeholder="e.g. 8" />
+          </div>
+          <div class="timed-input-group">
+            <label for="ped-queue-time">Queue / clearance (sec)</label>
+            <input type="text" id="ped-queue-time" value="3" placeholder="e.g. 3" />
+          </div>
+        </fieldset>
+
+        <!-- Manual Controls -->
+        <fieldset class="control-group" id="manual-controls">
+          <legend class="visually-hidden">Manual controls</legend>
+          <button class="btn btn-primary" id="btn-transition">
+            ⏩ Trigger Transition
+          </button>
+          <button class="btn btn-warning" id="btn-ped-request" type="button">
+            🚶 Request pedestrian
+          </button>
+        </fieldset>
+
+        <!-- Timed Controls -->
+        <fieldset class="control-group hidden" id="timed-controls">
+          <legend class="visually-hidden">Timed controls</legend>
+          <div class="timed-input-group">
+            <label for="ns-time">N–S Go Time (sec)</label>
+            <input type="text" id="ns-time" value="10" placeholder="e.g. 10" />
+          </div>
+          <div class="timed-input-group">
+            <label for="ew-time">E–W Go Time (sec)</label>
+            <input type="text" id="ew-time" value="7" placeholder="e.g. 7" />
+          </div>
+          <button class="btn btn-warning" id="btn-ped-request-timed" type="button">
+            🚶 Request pedestrian
+          </button>
+          <button class="btn btn-success" id="btn-start-timed">▶ Start</button>
+          <button class="btn btn-danger"  id="btn-stop-timed">■ Stop</button>
+        </fieldset>
+
+      </section><!-- /controls-panel -->
+    </section><!-- /simulation-panel -->
+
+    <!-- RIGHT: Log Panel (30%) -->
+    <aside class="log-panel">
+      <header class="log-header">
+        <h3>📋 Event Log</h3>
+        <button class="btn btn-secondary btn-sm" id="btn-clear-log">Clear</button>
+      </header>
+      <div id="log-container"></div>
+    </aside>
+
+  </main><!-- /main-content -->
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <span>🚦 Traffic Intersection Simulator — Web Dev Class</span>
+    <span>HTML &bull; CSS &bull; JavaScript (Vanilla)</span>
+    <span>Session &copy; 2025</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
